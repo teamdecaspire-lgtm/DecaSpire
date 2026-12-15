@@ -1,7 +1,5 @@
-import axios from 'axios'
-import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
-import { api, baseURL } from './apiClient'
-import { getAccessToken, setAccessToken } from './tokenStorage'
+import { createContext, type ReactNode, useContext } from 'react'
+import { authClient } from './authClient'
 
 interface User {
   id: string
@@ -21,47 +19,33 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  // The access token only lives in memory, so on reload silently redeem the
-  // httpOnly refresh cookie (a bare axios call skips the 401-retry interceptor).
-  useEffect(() => {
-    axios
-      .post(`${baseURL}/auth/refresh`, {}, { withCredentials: true })
-      .then((res) => {
-        setAccessToken(res.data.accessToken)
-        return api.get('/auth/me')
-      })
-      .then((res) => setUser(res.data.user))
-      .catch(() => {
-        if (!getAccessToken()) setAccessToken(null)
-      })
-      .finally(() => setLoading(false))
-  }, [])
+  const { data: session, isPending, refetch } = authClient.useSession()
+  const user: User | null = session?.user
+    ? { id: session.user.id, name: session.user.name ?? session.user.email, email: session.user.email }
+    : null
 
   async function login(email: string, password: string) {
-    const res = await api.post('/auth/login', { email, password })
-    setAccessToken(res.data.accessToken)
-    setUser(res.data.user)
+    const { error } = await authClient.signIn.email({ email, password })
+    if (error) throw new Error(error.message)
+    await refetch()
   }
 
   async function forgotPassword(email: string) {
-    await api.post('/auth/forgot-password', { email })
+    const { error } = await authClient.requestPasswordReset({ email, redirectTo: `${window.location.origin}/reset-password` })
+    if (error) throw new Error(error.message)
   }
 
   async function resetPassword(token: string, password: string) {
-    await api.post('/auth/reset-password', { token, password })
+    const { error } = await authClient.resetPassword({ newPassword: password, token })
+    if (error) throw new Error(error.message)
   }
 
   function logout() {
-    api.post('/auth/logout').catch(() => {})
-    setAccessToken(null)
-    setUser(null)
+    authClient.signOut().finally(() => refetch())
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, forgotPassword, resetPassword, logout }}>
+    <AuthContext.Provider value={{ user, loading: isPending, login, forgotPassword, resetPassword, logout }}>
       {children}
     </AuthContext.Provider>
   )

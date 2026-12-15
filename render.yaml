@@ -26,12 +26,10 @@ services:
         value: "1"
       - key: DATABASE_URL
         sync: false
-      - key: JWT_ACCESS_SECRET
-        generateValue: true
-      - key: JWT_ACCESS_TTL
-        value: 15m
-      - key: JWT_REFRESH_TTL_DAYS
-        value: "30"
+      - key: NEON_AUTH_BASE_URL
+        value: https://ep-ancient-wind-biki1fpi.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth
+      - key: VITE_NEON_AUTH_URL
+        value: https://ep-ancient-wind-biki1fpi.neonauth.c-5.ap-southeast-1.aws.neon.tech/neondb/auth
       - key: BREVO_API_KEY
         sync: false
       - key: SMTP_FROM

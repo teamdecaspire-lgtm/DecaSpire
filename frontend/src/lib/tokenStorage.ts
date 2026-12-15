@@ -1,13 +1,9 @@
-// In-memory only — never localStorage — so an XSS bug can read at most the
-// current short-lived access token, not a long-lived credential. See
-// AuthContext's mount effect for how a page reload re-establishes this via
-// the httpOnly refresh cookie.
-let accessToken: string | null = null
+import { authClient } from './authClient'
 
-export function getAccessToken(): string | null {
-  return accessToken
-}
-
-export function setAccessToken(token: string | null) {
-  accessToken = token
+// Neon issues a short-lived JWT for the signed-in session; fetch one per call
+// (the SDK caches it) so the backend can verify it.
+export async function getAccessToken(): Promise<string | null> {
+  // In @neon/auth the session's token field carries the JWT for the backend.
+  const { data } = await authClient.getSession()
+  return data?.session?.token ?? null
 }

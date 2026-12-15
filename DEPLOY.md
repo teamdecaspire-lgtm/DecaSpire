@@ -19,14 +19,8 @@ Render's free plan blocks SMTP, so email goes through Brevo's HTTPS API (about 3
    `ARTIST_PORTFOLIO_API_URL` = the public URL of the Artz by Gayathiri backend (localhost will NOT work from Render); `ARTIST_PORTFOLIO_STUDIO_KEY` = its studio key. Leave blank until that app is hosted.
 3. Deploy. It goes live at `https://decaspire-studio-xxxx.onrender.com`. Check `/health`.
 
-## 4. First login
-The hosted database is empty and has no sign-up. Create the first user from your PC, pointing at Neon:
-```powershell
-cd decaspire-studio\backend
-$env:DATABASE_URL = "<Neon direct string>"; $env:JWT_ACCESS_SECRET = "x"
-npm run seed:user -- --email you@example.com --name "Decaspire"
-```
-It prints a generated password once. Close the window afterwards so the string is not kept.
+## 4. First login (Neon Auth)
+Login is Neon Auth (project `decaspire-studio`, public sign-up is off). Add users in Neon Console -> Auth -> Users (or `neon neon-auth user create --project-id gentle-breeze-24210843 --email you@example.com`), then use **Forgot password** on the login page to set a password. Add the live site URL under Auth -> Domains (`neon neon-auth domain add https://studio.yourdomain.com`) before using it.
 
 ## 5. Custom domain from Hostinger
 Add the domain in Render -> Settings -> Custom Domains (e.g. `studio.yourdomain.com`). Render shows the DNS target. Then in Hostinger -> Domains -> DNS / Nameservers -> DNS records:

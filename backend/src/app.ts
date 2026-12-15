@@ -5,7 +5,7 @@ import cors from 'cors'
 import helmet from 'helmet'
 import { env } from './config/env'
 import { authMiddleware } from './middleware/auth'
-import { authRouter } from './modules/auth/auth.routes'
+import { publicMessagesRouter } from './modules/messages/messages.routes'
 import { studioRouter } from './modules/products/products.routes'
 import { errorHandler } from './middleware/errorHandler'
 
@@ -21,12 +21,14 @@ app.use(
     },
   }),
 )
+// Public website form: own CORS + small body limit, mounted before the studio's credentialed CORS.
+app.use('/api/public/messages', express.json({ limit: '10kb' }), publicMessagesRouter)
+
 app.use(cors({ origin: env.corsOrigin, credentials: true }))
 app.use(express.json())
 
 app.get('/health', (_req, res) => res.json({ ok: true }))
 
-app.use('/api/auth', authRouter)
 app.use('/api/studio', authMiddleware, studioRouter)
 
 // Single-host mode (SERVE_FRONTEND=true, used on Render): serve the built SPA

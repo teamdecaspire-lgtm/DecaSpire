@@ -1,0 +1,46 @@
+<!-- Decaspire contact form: paste into a Hostinger page (HTML/custom code block).
+     Replace API_URL with your Render service URL. -->
+<form id="dc-form" novalidate style="max-width:420px;display:grid;gap:12px;font-family:inherit">
+  <input name="name" placeholder="Your name" maxlength="100" required>
+  <input name="email" type="email" placeholder="Email (optional)" maxlength="200">
+  <textarea name="message" placeholder="How can we help?" rows="5" maxlength="2000" required></textarea>
+  <!-- honeypot: hidden from people, bots fill it -->
+  <input name="website" tabindex="-1" autocomplete="off" aria-hidden="true"
+         style="position:absolute;left:-9999px;opacity:0">
+  <button type="submit">Send message</button>
+  <p id="dc-status" role="status" aria-live="polite" style="margin:0"></p>
+</form>
+
+<script>
+  const API_URL = "https://YOUR-SERVICE.onrender.com/api/public/messages";
+
+  const form = document.getElementById("dc-form");
+  const status = document.getElementById("dc-status");
+  const button = form.querySelector("button");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    if (!data.name.trim() || !data.message.trim()) {
+      status.textContent = "Please enter your name and a message.";
+      return;
+    }
+    button.disabled = true;
+    status.textContent = "Sending… (the first message can take up to a minute while the server wakes up)";
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (res.status === 429) throw new Error("Too many messages. Please try again later.");
+      if (!res.ok) throw new Error("Couldn't send. Please check your details and try again.");
+      form.reset();
+      status.textContent = "Thanks! We got your message and will reply soon.";
+    } catch (err) {
+      status.textContent = err.message || "Network error. Please try again.";
+    } finally {
+      button.disabled = false;
+    }
+  });
+</script>

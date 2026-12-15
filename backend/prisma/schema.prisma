@@ -74,3 +74,16 @@ model Payment {
   @@index([productKey, status])
   @@map("payments")
 }
+
+// Public "contact us" messages posted by the Decaspire website (hosted on
+// Hostinger) to POST /api/public/messages. Read-only to the studio UI later.
+model Message {
+  id        BigInt   @id @default(autoincrement())
+  name      String
+  email     String?
+  message   String
+  source    String?  @default("website")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("messages")
+}

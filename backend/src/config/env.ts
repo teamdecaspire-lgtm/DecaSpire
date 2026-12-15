@@ -11,10 +11,9 @@ export const env = {
   databaseUrl: required('DATABASE_URL'),
   corsOrigin: process.env.CORS_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5300',
   appUrl: process.env.APP_URL ?? process.env.CORS_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5300',
-  jwt: {
-    accessSecret: required('JWT_ACCESS_SECRET'),
-    accessTtl: process.env.JWT_ACCESS_TTL ?? '15m',
-    refreshTtlDays: Number(process.env.JWT_REFRESH_TTL_DAYS ?? 30),
+  neonAuth: {
+    baseUrl: required('NEON_AUTH_BASE_URL').replace(/\/$/, ''),
+    allowedEmails: (process.env.STUDIO_ALLOWED_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
   },
   // Hosted mail: Brevo's HTTPS API (Render's free plan blocks SMTP ports).
   brevoApiKey: process.env.BREVO_API_KEY,
