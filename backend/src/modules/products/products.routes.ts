@@ -60,6 +60,14 @@ studioRouter.patch(
   }),
 )
 
+studioRouter.delete(
+  '/site-requests/:id',
+  asyncHandler(async (req, res) => {
+    await artistPortfolio.removeRequest(req.params.id)
+    res.status(204).end()
+  }),
+)
+
 // ---- Feedback: bugs and feature ideas customers send from their own admin ----
 const SOURCE = { key: 'artist-portfolio', name: 'Artz by Gayathiri' }
 

@@ -79,6 +79,18 @@ export function SiteRequestsView({ base = '/studio/site-requests', title = 'Webs
     queryClient.invalidateQueries({ queryKey: ['studio-summary'] })
   }
 
+  async function remove(r: SiteRequest) {
+    if (!window.confirm(`Remove the website request from ${r.name}? This can't be undone.`)) return
+    try {
+      await api.delete(`${base}/${r.id}`)
+    } catch {
+      window.alert('Could not remove this request — please try again.')
+      return
+    }
+    queryClient.invalidateQueries({ queryKey: [base] })
+    queryClient.invalidateQueries({ queryKey: ['studio-summary'] })
+  }
+
   return (
     <div>
       <PageHeader
@@ -200,6 +212,14 @@ export function SiteRequestsView({ base = '/studio/site-requests', title = 'Webs
                     WhatsApp {r.phone}
                   </a>
                 )}
+                <button
+                  type="button"
+                  onClick={() => remove(r)}
+                  aria-label={`Remove website request from ${r.name}`}
+                  className="ml-auto font-medium text-accent hover:underline"
+                >
+                  Remove
+                </button>
               </div>
             </article>
           )

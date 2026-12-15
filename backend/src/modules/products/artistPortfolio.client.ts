@@ -19,6 +19,7 @@ async function call<T>(path: string, init?: { method?: string; body?: unknown })
     throw new HttpError(502, 'Could not reach the Artz by Gayathiri site')
   }
   if (!res.ok) throw new HttpError(res.status === 404 ? 404 : 502, `Artz by Gayathiri answered ${res.status}`)
+  if (res.status === 204) return undefined as T
   return (await res.json()) as T
 }
 
@@ -30,4 +31,5 @@ export const artistPortfolio = {
   siteRequests: () => call<unknown[]>('/site-requests'),
   setRequestStatus: (id: string, status: string) =>
     call<unknown>(`/site-requests/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+  removeRequest: (id: string) => call<void>(`/site-requests/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 }
