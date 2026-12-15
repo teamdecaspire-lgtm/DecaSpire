@@ -17,7 +17,13 @@ app.use(
   helmet({
     contentSecurityPolicy: {
       useDefaults: true,
-      directives: { frameAncestors: ["'none'"], imgSrc: ["'self'", 'data:', 'https:'], upgradeInsecureRequests: null },
+      directives: {
+        frameAncestors: ["'none'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        // The login page talks to Neon Auth directly from the browser.
+        connectSrc: ["'self'", new URL(env.neonAuth.baseUrl).origin],
+        upgradeInsecureRequests: null,
+      },
     },
   }),
 )

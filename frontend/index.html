@@ -6,14 +6,8 @@
     <meta name="robots" content="noindex" />
     <meta name="theme-color" content="#111317" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f7f7f8" media="(prefers-color-scheme: light)" />
-    <script>
-      // Apply the saved theme before first paint (see src/lib/theme.ts).
-      try {
-        var t = localStorage.getItem('studio-theme')
-        if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-        document.documentElement.dataset.theme = t
-      } catch (e) {}
-    </script>
+    <!-- Applies the saved theme before first paint. A file, not inline, so the CSP (script-src 'self') allows it. -->
+    <script src="/theme-init.js"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
