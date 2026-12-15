@@ -33,13 +33,6 @@ studioRouter.get(
 )
 
 studioRouter.get(
-  '/products/artist-portfolio',
-  asyncHandler(async (_req, res) => {
-    res.json(await artistPortfolio.snapshot())
-  }),
-)
-
-studioRouter.get(
   '/site-requests',
   asyncHandler(async (_req, res) => {
     // Tag each request with the product it came from (one source today; the list

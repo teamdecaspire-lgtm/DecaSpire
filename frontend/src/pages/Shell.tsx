@@ -24,7 +24,6 @@ const NAV: { to: string; label: string; icon: IconName; end?: boolean }[] = [
   { to: '/', label: 'Overview', icon: 'home', end: true },
   { to: '/feedback', label: 'Bugs & ideas', icon: 'bug' },
   { to: '/payments', label: 'Payments', icon: 'wallet' },
-  { to: '/products/artist-portfolio', label: 'Artz by Gayathiri', icon: 'box' },
 ]
 
 const THEMES: { pref: ThemePref; label: string; icon: IconName }[] = [
@@ -161,7 +160,7 @@ export function Shell() {
         </main>
       </div>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-border bg-paper/95 backdrop-blur sm:hidden">
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t border-border bg-paper/95 backdrop-blur sm:hidden">
         {NAV.map((n) => (
           <NavLink
             key={n.to}
@@ -172,7 +171,7 @@ export function Shell() {
             }
           >
             <Icon name={n.icon} className="size-5" />
-            <span className="max-w-full truncate px-1">{n.to.startsWith('/products') ? 'Product' : n.label}</span>
+            <span className="max-w-full truncate px-1">{n.label}</span>
             {n.to === '/' && newCount > 0 && <span className="absolute left-1/2 top-2 ml-2 size-2 rounded-full bg-dark" />}
           </NavLink>
         ))}
@@ -208,18 +207,13 @@ export function HomePage() {
       <section aria-label="Products" className="mt-4 flex flex-wrap items-center gap-2 text-sm">
         {(data?.products ?? []).map((p) =>
           p.connected ? (
-            <Link
-              key={p.key}
-              to={`/products/${p.key}`}
-              className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5 transition hover:border-ink-soft"
-            >
+            <span key={p.key} className="flex items-center gap-2 rounded-md border border-border px-3 py-1.5">
               <span
                 className={`size-1.5 rounded-full ${p.reachable === false ? 'bg-danger' : 'bg-success'}`}
                 aria-label={p.reachable === false ? 'Not reachable' : 'Connected'}
               />
               {p.name}
-              <Icon name="chevron" className="size-3.5 text-ink-soft" />
-            </Link>
+            </span>
           ) : (
             <span key={p.key} className="flex items-center gap-2 rounded-md border border-dashed border-border px-3 py-1.5 text-ink-soft">
               <span className="size-1.5 rounded-full bg-border" />

@@ -6,7 +6,6 @@ import { ResetPasswordPage } from './pages/ResetPasswordPage'
 import { Shell, HomePage } from './pages/Shell'
 import { FeedbackPage } from './pages/FeedbackPage'
 import { PaymentsPage } from './pages/PaymentsPage'
-import { ProductPage } from './pages/ProductPage'
 
 export default function App() {
   return (
@@ -19,7 +18,6 @@ export default function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/feedback" element={<FeedbackPage />} />
           <Route path="/payments" element={<PaymentsPage />} />
-          <Route path="/products/artist-portfolio" element={<ProductPage />} />
         </Route>
       </Route>
     </Routes>
