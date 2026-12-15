@@ -1,3 +1,5 @@
+import fs from 'fs'
+import path from 'path'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -26,5 +28,19 @@ app.get('/health', (_req, res) => res.json({ ok: true }))
 
 app.use('/api/auth', authRouter)
 app.use('/api/studio', authMiddleware, studioRouter)
+
+// Single-host mode (SERVE_FRONTEND=true, used on Render): serve the built SPA
+// from this same origin so the refresh cookie stays same-site. Unknown
+// non-/api GETs fall back to index.html so client-side routes survive a refresh.
+if (process.env.SERVE_FRONTEND === 'true') {
+  const frontendDist = path.resolve(process.env.FRONTEND_DIST ?? path.join(__dirname, '../../frontend/dist'))
+  if (!fs.existsSync(path.join(frontendDist, 'index.html'))) {
+    throw new Error(`SERVE_FRONTEND is set but no build found at ${frontendDist} - build the frontend first`)
+  }
+  app.use(express.static(frontendDist))
+  app.get(/^\/(?!api(\/|$)|health$).*/, (_req, res) => {
+    res.sendFile(path.join(frontendDist, 'index.html'))
+  })
+}
 
 app.use(errorHandler)

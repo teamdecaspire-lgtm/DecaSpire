@@ -9,13 +9,15 @@ function required(name: string): string {
 export const env = {
   port: Number(process.env.PORT ?? 4300),
   databaseUrl: required('DATABASE_URL'),
-  corsOrigin: process.env.CORS_ORIGIN ?? 'http://localhost:5300',
-  appUrl: process.env.APP_URL ?? process.env.CORS_ORIGIN ?? 'http://localhost:5300',
+  corsOrigin: process.env.CORS_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5300',
+  appUrl: process.env.APP_URL ?? process.env.CORS_ORIGIN ?? process.env.RENDER_EXTERNAL_URL ?? 'http://localhost:5300',
   jwt: {
     accessSecret: required('JWT_ACCESS_SECRET'),
     accessTtl: process.env.JWT_ACCESS_TTL ?? '15m',
     refreshTtlDays: Number(process.env.JWT_REFRESH_TTL_DAYS ?? 30),
   },
+  // Hosted mail: Brevo's HTTPS API (Render's free plan blocks SMTP ports).
+  brevoApiKey: process.env.BREVO_API_KEY,
   // Decaspire's own outgoing mail (password resets).
   smtp: {
     host: process.env.SMTP_HOST,
