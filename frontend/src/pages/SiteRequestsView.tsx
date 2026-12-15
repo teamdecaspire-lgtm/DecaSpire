@@ -1,15 +1,16 @@
-import { useMemo } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../lib/apiClient'
 import type { InquiryStatus, SiteRequest } from '../lib/types'
-import { EmptyState, FilterTabs, PageHeader, panel } from '../components/admin/ui'
+import { EmptyState, FilterTabs, PageHeader } from '../components/admin/ui'
+import { Icon } from '../components/Icon'
 
 type Filter = InquiryStatus | 'all'
 
 const STATUS_STYLE: Record<InquiryStatus, string> = {
-  new: 'bg-accent/10 text-accent',
-  contacted: 'bg-[#c58a2b]/15 text-[#8a5f17]',
+  new: 'bg-dark/15 text-accent',
+  contacted: 'bg-warn/15 text-warn',
   closed: 'bg-paper-soft text-ink-soft',
 }
 
@@ -53,6 +54,7 @@ function timeAgo(iso: string) {
 
 export function SiteRequestsView({ base = '/studio/site-requests', title = 'Website requests', description }: { base?: string; title?: string; description?: string }) {
   const queryClient = useQueryClient()
+  const [open, setOpen] = useState<string | null>(null)
   const { data: requests } = useQuery({
     queryKey: [base],
     queryFn: async () => (await api.get(base)).data as SiteRequest[],
@@ -95,135 +97,174 @@ export function SiteRequestsView({ base = '/studio/site-requests', title = 'Webs
     <div>
       <PageHeader
         title={title}
+        count={counts.all || undefined}
         description={
           description ??
           'Visitors who want a custom website of their own, after seeing this one. Reply, then move them along as the conversation progresses.'
         }
+        actions={
+          <FilterTabs<Filter>
+            value={filter}
+            onChange={setFilter}
+            options={[
+              { value: 'new', label: 'New', count: counts.new },
+              { value: 'contacted', label: 'Contacted', count: counts.contacted },
+              { value: 'closed', label: 'Closed', count: counts.closed },
+              { value: 'all', label: 'All', count: counts.all },
+            ]}
+          />
+        }
       />
 
-      <div className="mt-6">
-        <FilterTabs<Filter>
-          value={filter}
-          onChange={setFilter}
-          options={[
-            { value: 'new', label: 'New', count: counts.new },
-            { value: 'contacted', label: 'Contacted', count: counts.contacted },
-            { value: 'closed', label: 'Closed', count: counts.closed },
-            { value: 'all', label: 'All', count: counts.all },
-          ]}
-        />
-      </div>
-
-      <div className="mt-6 space-y-3">
+      <div className="mt-4">
         {requests && visible.length === 0 && (
           <EmptyState>{filter === 'new' ? 'No new requests — you’re all caught up.' : 'Nothing here.'}</EmptyState>
         )}
-        {visible.map((r) => {
-          const subject = r.projectName ? `Re: your website for ${r.projectName}` : 'Re: your website request'
-          const greeting = `Hi ${r.name}, thank you for your interest in a custom website!`
-          return (
-            <article key={r.id} className={`${panel} p-5`}>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-medium">{r.name}</span>
-                    {r.projectName && (
-                      <span className="rounded-full bg-ink px-2 py-0.5 text-[0.6875rem] font-medium text-paper">
-                        {r.projectName}
-                      </span>
-                    )}
-                    <span
-                      className={`rounded-full px-2 py-0.5 text-[0.6875rem] font-medium capitalize ${STATUS_STYLE[r.status]}`}
-                    >
-                      {r.status}
-                    </span>
-                  </div>
-                  <div className="mt-1 text-xs text-ink-soft">
-                    {r.budget ? `Budget: ${r.budget}` : 'No budget given'} · {timeAgo(r.createdAt)}
-                  </div>
-                  <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs">
-                    <div className="flex gap-1.5">
-                      <dt className="text-ink-soft">Site</dt>
-                      <dd className="font-medium">{r.source?.name ?? 'Unknown'}</dd>
-                    </div>
-                    <div className="flex gap-1.5">
-                      <dt className="text-ink-soft">Found via</dt>
-                      <dd className="font-medium">{describeReferrer(r.referrer)}</dd>
-                    </div>
-                    {r.fromPage && (
-                      <div className="flex gap-1.5">
-                        <dt className="text-ink-soft">From page</dt>
-                        <dd className="font-medium">{r.fromPage}</dd>
-                      </div>
-                    )}
-                  </dl>
-                </div>
-                <select
-                  value={r.status}
-                  onChange={(e) => setStatus(r.id, e.target.value as InquiryStatus)}
-                  aria-label={`Status of website request from ${r.name}`}
-                  className="rounded-md border border-border bg-frame px-2.5 py-1.5 text-xs focus:border-ink focus:outline-none"
-                >
-                  <option value="new">New</option>
-                  <option value="contacted">Contacted</option>
-                  <option value="closed">Closed</option>
-                </select>
-              </div>
+        {visible.length > 0 && (
+          <div className="overflow-hidden rounded-lg border border-border">
+            <table className="w-full text-left text-sm">
+              <thead className="text-xs text-ink-soft">
+                <tr className="border-b border-border">
+                  <th className="px-4 py-2.5 font-medium">Client</th>
+                  <th className="hidden px-4 py-2.5 font-medium md:table-cell">Project</th>
+                  <th className="hidden px-4 py-2.5 font-medium lg:table-cell">Budget</th>
+                  <th className="hidden px-4 py-2.5 font-medium lg:table-cell">Found via</th>
+                  <th className="px-4 py-2.5 font-medium">Status</th>
+                  <th className="px-4 py-2.5 text-right font-medium">
+                    <span className="sr-only">Received</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((r) => {
+                  const isOpen = open === r.id
+                  const subject = r.projectName ? `Re: your website for ${r.projectName}` : 'Re: your website request'
+                  const greeting = `Hi ${r.name}, thank you for your interest in a custom website!`
+                  return (
+                    <Fragment key={r.id}>
+                      <tr
+                        onClick={() => setOpen(isOpen ? null : r.id)}
+                        className={`cursor-pointer border-b border-border/60 transition last:border-0 ${isOpen ? 'bg-frame' : 'hover:bg-frame/60'}`}
+                      >
+                        <td className="px-4 py-3">
+                          <button
+                            type="button"
+                            aria-expanded={isOpen}
+                            aria-controls={`req-${r.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              setOpen(isOpen ? null : r.id)
+                            }}
+                            className="flex items-center gap-2 text-left font-medium"
+                          >
+                            <Icon name="chevron" className={`size-3.5 text-ink-soft transition ${isOpen ? 'rotate-90' : ''}`} />
+                            {r.name}
+                          </button>
+                          <div className="ml-5.5 mt-0.5 text-xs text-ink-soft md:hidden">{r.projectName ?? 'No project name'}</div>
+                        </td>
+                        <td className="hidden px-4 py-3 text-ink/80 md:table-cell">{r.projectName ?? <span className="text-ink-soft">—</span>}</td>
+                        <td className="hidden px-4 py-3 tabular-nums text-ink/80 lg:table-cell">{r.budget ?? <span className="text-ink-soft">—</span>}</td>
+                        <td className="hidden px-4 py-3 text-ink-soft lg:table-cell">{describeReferrer(r.referrer)}</td>
+                        <td className="px-4 py-3">
+                          <span className={`rounded px-2 py-0.5 text-xs font-medium capitalize ${STATUS_STYLE[r.status]}`}>{r.status}</span>
+                        </td>
+                        <td className="whitespace-nowrap px-4 py-3 text-right text-xs text-ink-soft">{timeAgo(r.createdAt)}</td>
+                      </tr>
+                      {isOpen && (
+                        <tr id={`req-${r.id}`} className="border-b border-border/60 bg-frame last:border-0">
+                          <td colSpan={6} className="px-4 pb-5 pt-1 sm:pl-10">
+                            <dl className="flex flex-wrap gap-x-5 gap-y-1 text-xs">
+                              <div className="flex gap-1.5">
+                                <dt className="text-ink-soft">Site</dt>
+                                <dd className="font-medium">{r.source?.name ?? 'Unknown'}</dd>
+                              </div>
+                              <div className="flex gap-1.5">
+                                <dt className="text-ink-soft">Budget</dt>
+                                <dd className="font-medium">{r.budget ?? 'Not given'}</dd>
+                              </div>
+                              <div className="flex gap-1.5">
+                                <dt className="text-ink-soft">Found via</dt>
+                                <dd className="font-medium">{describeReferrer(r.referrer)}</dd>
+                              </div>
+                              {r.fromPage && (
+                                <div className="flex gap-1.5">
+                                  <dt className="text-ink-soft">From page</dt>
+                                  <dd className="font-medium">{r.fromPage}</dd>
+                                </div>
+                              )}
+                            </dl>
 
-              {r.referenceUrl && (
-                <p className="mt-3 text-sm">
-                  <span className="text-ink-soft">Reference: </span>
-                  <a href={r.referenceUrl} target="_blank" rel="noreferrer" className="text-ink underline underline-offset-2">
-                    {r.referenceUrl}
-                  </a>
-                </p>
-              )}
+                            <p className="mt-3 max-w-prose whitespace-pre-line leading-relaxed">{r.message}</p>
 
-              <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink">{r.message}</p>
+                            {r.referenceUrl && (
+                              <p className="mt-3 text-sm">
+                                <span className="text-ink-soft">Reference: </span>
+                                <a href={r.referenceUrl} target="_blank" rel="noreferrer" className="break-all underline underline-offset-2">
+                                  {r.referenceUrl}
+                                </a>
+                              </p>
+                            )}
 
-              {r.referenceImages?.length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {r.referenceImages.map((url, n) => (
-                    <a key={url} href={url} target="_blank" rel="noreferrer" aria-label={`Open reference image ${n + 1}`}>
-                      <img
-                        src={url}
-                        alt={`Reference ${n + 1} from ${r.name}`}
-                        className="size-24 rounded-md object-cover ring-1 ring-border"
-                      />
-                    </a>
-                  ))}
-                </div>
-              )}
+                            {r.referenceImages?.length > 0 && (
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {r.referenceImages.map((url, n) => (
+                                  <a key={url} href={url} target="_blank" rel="noreferrer" aria-label={`Open reference image ${n + 1}`}>
+                                    <img src={url} alt={`Reference ${n + 1} from ${r.name}`} className="size-20 rounded-md object-cover ring-1 ring-border" />
+                                  </a>
+                                ))}
+                              </div>
+                            )}
 
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-border pt-4 text-xs">
-                <a
-                  href={`mailto:${r.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(greeting)}`}
-                  className="font-medium text-ink hover:underline"
-                >
-                  Email {r.email}
-                </a>
-                {r.phone && (
-                  <a
-                    href={whatsappLink(r.phone, greeting)}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="font-medium text-success hover:underline"
-                  >
-                    WhatsApp {r.phone}
-                  </a>
-                )}
-                <button
-                  type="button"
-                  onClick={() => remove(r)}
-                  aria-label={`Remove website request from ${r.name}`}
-                  className="ml-auto font-medium text-accent hover:underline"
-                >
-                  Remove
-                </button>
-              </div>
-            </article>
-          )
-        })}
+                            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                              {r.phone && (
+                                <a
+                                  href={whatsappLink(r.phone, greeting)}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="rounded-md bg-dark px-3 py-1.5 font-semibold text-on-dark transition hover:bg-dark-soft"
+                                >
+                                  WhatsApp {r.phone}
+                                </a>
+                              )}
+                              <a
+                                href={`mailto:${r.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(greeting)}`}
+                                className={
+                                  r.phone
+                                    ? 'btn-secondary !py-1.5 !text-xs'
+                                    : 'rounded-md bg-dark px-3 py-1.5 font-semibold text-on-dark transition hover:bg-dark-soft'
+                                }
+                              >
+                                Email {r.email}
+                              </a>
+                              <select
+                                value={r.status}
+                                onChange={(e) => setStatus(r.id, e.target.value as InquiryStatus)}
+                                aria-label={`Status of website request from ${r.name}`}
+                                className="rounded-md border border-border bg-paper-soft px-2.5 py-1.5 focus:border-ink-soft focus:outline-none"
+                              >
+                                <option value="new">New</option>
+                                <option value="contacted">Contacted</option>
+                                <option value="closed">Closed</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => remove(r)}
+                                aria-label={`Remove website request from ${r.name}`}
+                                className="ml-auto font-medium text-danger hover:underline"
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </Fragment>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )

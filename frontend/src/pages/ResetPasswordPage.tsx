@@ -39,7 +39,7 @@ export function ResetPasswordPage() {
               <div className="flex justify-center">
           <DecaspireLogo size={56} />
         </div>
-      <h1 className="mt-6 text-center font-display text-3xl">Set a new password</h1>
+      <h1 className="mt-6 text-center text-2xl font-semibold">Set a new password</h1>
       {done ? (
         <FormSuccess className="mt-6 text-ink-soft">Password reset. Redirecting to sign in…</FormSuccess>
       ) : (

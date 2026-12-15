@@ -48,11 +48,11 @@ export function PaymentsPage() {
       <div className="mt-4 grid grid-cols-2 gap-3 sm:max-w-md">
         <div className={`${panel} p-4`}>
           <div className="eyebrow text-ink-soft">Pending</div>
-          <div className="mt-1 font-display text-3xl text-accent">{rupees(data?.totals.pending ?? 0)}</div>
+          <div className="mt-1 text-3xl font-semibold tabular-nums text-accent">{rupees(data?.totals.pending ?? 0)}</div>
         </div>
         <div className={`${panel} p-4`}>
           <div className="eyebrow text-ink-soft">Received</div>
-          <div className="mt-1 font-display text-3xl">{rupees(data?.totals.paid ?? 0)}</div>
+          <div className="mt-1 text-3xl font-semibold tabular-nums">{rupees(data?.totals.paid ?? 0)}</div>
         </div>
       </div>
 
@@ -98,7 +98,7 @@ export function PaymentsPage() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-display text-lg">{rupees(p.amount)}</span>
+                <span className="font-semibold tabular-nums">{rupees(p.amount)}</span>
                 <button
                   type="button"
                   onClick={() => setStatus.mutate({ id: p.id, status: p.status === 'paid' ? 'pending' : 'paid' })}

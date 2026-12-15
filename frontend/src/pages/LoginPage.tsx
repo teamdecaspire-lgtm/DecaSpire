@@ -33,7 +33,7 @@ export function LoginPage() {
       <div className="flex justify-center">
         <DecaspireLogo size={56} />
       </div>
-      <h1 className="mt-6 text-center font-display text-3xl">Decaspire Studio</h1>
+      <h1 className="mt-6 text-center text-2xl font-semibold">Decaspire Studio</h1>
       <form onSubmit={submit} className="mt-8 grid gap-6">
         <TextField
           label="Email"

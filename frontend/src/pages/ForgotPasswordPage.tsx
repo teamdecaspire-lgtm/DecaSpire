@@ -30,7 +30,7 @@ export function ForgotPasswordPage() {
               <div className="flex justify-center">
           <DecaspireLogo size={56} />
         </div>
-      <h1 className="mt-6 text-center font-display text-3xl">Reset password</h1>
+      <h1 className="mt-6 text-center text-2xl font-semibold">Reset password</h1>
       {sent ? (
         <FormSuccess className="mt-6 text-ink-soft">
           If that email has an account, a reset link has been sent.

@@ -74,7 +74,7 @@ export function SubmitButton({ busy, children }: { busy?: boolean; children: Rea
     <button
       type="submit"
       disabled={busy}
-      className="rounded-full bg-dark px-7 py-3.5 text-sm font-medium text-on-dark transition hover:bg-dark-soft disabled:opacity-50"
+      className="rounded-md bg-dark px-6 py-3 text-sm font-semibold text-on-dark transition hover:bg-dark-soft disabled:opacity-50"
     >
       {children}
     </button>

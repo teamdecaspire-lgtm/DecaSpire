@@ -21,7 +21,7 @@ function Stat({ label, value }: { label: string; value: number }) {
   return (
     <div className={`${panel} p-5`}>
       <div className="eyebrow text-ink-soft">{label}</div>
-      <div className="mt-2 font-display text-4xl tabular-nums">{value}</div>
+      <div className="mt-1 text-3xl font-semibold tabular-nums">{value}</div>
     </div>
   )
 }
@@ -59,7 +59,7 @@ export function ProductPage() {
       </Link>
       <div className="mt-3 flex flex-wrap items-end justify-between gap-3 border-b border-border pb-6">
         <div>
-          <h1 className="font-display text-4xl tracking-[-0.02em]">{data?.site.name ?? 'Artz by Gayathiri'}</h1>
+          <h1 className="text-lg font-semibold">{data?.site.name ?? 'Artz by Gayathiri'}</h1>
           <p className="mt-2 text-sm text-ink-soft">Connected site · read-only snapshot, nothing here edits her data.</p>
         </div>
         {data && (
