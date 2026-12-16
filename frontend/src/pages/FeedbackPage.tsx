@@ -26,6 +26,10 @@ export function FeedbackPage() {
     mutationFn: ({ id, status }: { id: string; status: string }) => api.patch(`/studio/feedback/${id}`, { status }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['studio-feedback'] }),
   })
+  const remove = useMutation({
+    mutationFn: (id: string) => api.delete(`/studio/feedback/${id}`),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['studio-feedback'] }),
+  })
   const items = (data ?? []).filter((i) => filter === 'all' || i.kind === filter)
 
   return (
@@ -70,6 +74,18 @@ export function FeedbackPage() {
               {i.pageUrl ? ` · on ${i.pageUrl}` : ''}
             </p>
             <p className="mt-2 whitespace-pre-wrap text-sm">{i.details}</p>
+            <button
+              type="button"
+              disabled={remove.isPending}
+              onClick={() => {
+                if (window.confirm(`Delete “${i.title}”? It is removed for the customer too and cannot be undone.`)) {
+                  remove.mutate(i.id)
+                }
+              }}
+              className="mt-3 text-xs text-danger hover:underline disabled:opacity-60"
+            >
+              Delete
+            </button>
           </li>
         ))}
       </ul>

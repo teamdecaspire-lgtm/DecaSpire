@@ -80,6 +80,14 @@ studioRouter.patch(
   }),
 )
 
+studioRouter.delete(
+  '/feedback/:id',
+  asyncHandler(async (req, res) => {
+    await artistPortfolio.removeFeedback(String(req.params.id))
+    res.status(204).end()
+  }),
+)
+
 // ---- Payments: tracked in the studio's own database ----
 const paymentSchema = z.object({
   productKey: z.enum(['artist-portfolio', 'skilltree', 'commission-tracker']),

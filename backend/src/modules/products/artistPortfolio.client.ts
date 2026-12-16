@@ -28,6 +28,7 @@ export const artistPortfolio = {
   feedback: () => call<unknown[]>('/feedback'),
   setFeedbackStatus: (id: string, status: string) =>
     call<unknown>(`/feedback/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
+  removeFeedback: (id: string) => call<void>(`/feedback/${encodeURIComponent(id)}`, { method: 'DELETE' }),
   siteRequests: () => call<unknown[]>('/site-requests'),
   setRequestStatus: (id: string, status: string) =>
     call<unknown>(`/site-requests/${encodeURIComponent(id)}`, { method: 'PATCH', body: { status } }),
